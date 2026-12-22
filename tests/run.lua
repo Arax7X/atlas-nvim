@@ -1,0 +1,128 @@
+-- Run with: nvim --headless --clean -l tests/run.lua
+local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
+vim.opt.rtp:prepend(root)
+package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. package.path
+
+local failures, count = 0, 0
+local function test(name, fn)
+  count = count + 1
+  local ok, err = pcall(fn)
+  if ok then
+    print("ok   " .. name)
+  else
+    failures = failures + 1
+    print("FAIL " .. name .. "\n     " .. tostring(err))
+  end
+end
+
+local function eq(actual, expected, what)
+  if actual ~= expected then
+    error(string.format("%s: expected %s, got %s", what, vim.inspect(expected), vim.inspect(actual)), 2)
+  end
+end
+
+local function mapping(lhs)
+  for _, m in ipairs(vim.api.nvim_get_keymap("n")) do
+    if m.lhs == lhs then
+      return m
+    end
+  end
+end
+
+test("defaults set the leader keys", function()
+  require("atlas-nvim.defaults").setup()
+  eq(vim.g.mapleader, " ", "mapleader")
+  eq(vim.g.maplocalleader, "\\", "maplocalleader")
+end)
+
+test("defaults set editing options", function()
+  eq(vim.o.number, true, "number")
+  eq(vim.o.relativenumber, true, "relativenumber")
+  eq(vim.o.expandtab, true, "expandtab")
+  eq(vim.o.shiftwidth, 2, "shiftwidth")
+  eq(vim.o.tabstop, 2, "tabstop")
+  eq(vim.o.ignorecase, true, "ignorecase")
+  eq(vim.o.smartcase, true, "smartcase")
+  eq(vim.o.undofile, true, "undofile")
+  eq(vim.o.wrap, false, "wrap")
+  eq(vim.o.scrolloff, 8, "scrolloff")
+  eq(vim.o.splitright, true, "splitright")
+end)
+
+test("keymaps are defined with descriptions", function()
+  require("atlas-nvim.keymaps").setup()
+  local expected = {
+    [" w"] = "<Cmd>write<CR>",
+    [" q"] = "<Cmd>quit<CR>",
+    [" e"] = "<Cmd>Lex 30<CR>",
+    [" /"] = "<Cmd>nohlsearch<CR>",
+    ["<C-H>"] = "<C-W>h",
+    ["<C-J>"] = "<C-W>j",
+    ["<C-K>"] = "<C-W>k",
+    ["<C-L>"] = "<C-W>l",
+  }
+  for lhs, rhs in pairs(expected) do
+    local m = mapping(lhs)
+    assert(m, "missing mapping " .. lhs)
+    eq(m.rhs:lower(), rhs:lower(), "rhs of " .. lhs)
+    assert(m.desc and #m.desc > 0, "mapping " .. lhs .. " has no description")
+  end
+end)
+
+test("leader save mapping writes the buffer", function()
+  local path = vim.fn.tempname() .. ".txt"
+  vim.cmd.edit(path)
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "hello atlas" })
+  vim.api.nvim_feedkeys(vim.keycode(" w"), "x", false)
+  eq(vim.fn.readfile(path)[1], "hello atlas", "saved file content")
+  vim.cmd("bwipeout!")
+end)
+
+test("plugins can be switched off with ATLAS_NVIM_NO_PLUGINS", function()
+  vim.env.ATLAS_NVIM_NO_PLUGINS = "1"
+  eq(require("atlas-nvim.lazy").setup(), false, "setup result")
+  vim.env.ATLAS_NVIM_NO_PLUGINS = nil
+end)
+
+test("startup continues without plugins when the download fails", function()
+  local lazy = require("atlas-nvim.lazy")
+  local data = vim.fn.tempname()
+  local old_stdpath, old_repo, old_notify = vim.fn.stdpath, lazy.repo, vim.notify
+  local warned
+  vim.fn.stdpath = function(what)
+    if what == "data" then
+      return data
+    end
+    return old_stdpath(what)
+  end
+  lazy.repo = data .. "/does-not-exist.git"
+  vim.notify = function(msg, level)
+    warned = { msg = msg, level = level }
+  end
+  local ok, result = pcall(lazy.setup)
+  vim.fn.stdpath, lazy.repo, vim.notify = old_stdpath, old_repo, old_notify
+  assert(ok, "setup raised an error: " .. tostring(result))
+  eq(result, false, "setup result")
+  assert(warned and warned.msg:find("without plugins"), "no warning shown")
+  eq(warned.level, vim.log.levels.WARN, "warning level")
+end)
+
+test("plugin list includes telescope, treesitter and lualine", function()
+  local names = {}
+  for _, spec in ipairs(require("atlas-nvim.lazy").plugins) do
+    names[spec[1]] = true
+  end
+  assert(names["nvim-telescope/telescope.nvim"], "telescope missing")
+  assert(names["nvim-treesitter/nvim-treesitter"], "treesitter missing")
+  assert(names["nvim-lualine/lualine.nvim"], "lualine missing")
+end)
+
+test("after/plugin files are safe when plugins are not installed", function()
+  for _, file in ipairs(vim.fn.glob(root .. "/after/plugin/*.lua", false, true)) do
+    local ok, err = pcall(dofile, file)
+    assert(ok, vim.fn.fnamemodify(file, ":t") .. ": " .. tostring(err))
+  end
+end)
+
+print(string.format("\n%d tests, %d failed", count, failures))
+os.exit(failures == 0 and 0 or 1)

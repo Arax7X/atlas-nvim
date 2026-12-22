@@ -35,3 +35,20 @@ nvim
 - `<Space>fb` - find buffers
 
 Neovim 0.10 or newer is recommended.
+
+## Start without plugins
+
+If lazy.nvim can't be downloaded (no `git`, or no internet), Neovim still starts with the defaults and keymaps and shows a warning. To skip plugins on purpose, for example on a server:
+
+```bash
+ATLAS_NVIM_NO_PLUGINS=1 nvim
+```
+
+## Tests
+
+```bash
+nvim --headless --clean -l tests/run.lua   # options, keymaps, startup fallbacks
+tests/startup.sh                           # full first start with the real plugins
+```
+
+CI runs both on Neovim 0.10 and the latest stable release.

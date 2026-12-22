@@ -1,7 +1,3 @@
-local defaults = require("atlas-nvim.defaults")
-local keymaps = require("atlas-nvim.keymaps")
-
-defaults.setup()
-keymaps.setup()
-
-require("atlas-nvim.lazy")
+require("atlas-nvim.defaults").setup()
+require("atlas-nvim.keymaps").setup()
+require("atlas-nvim.lazy").setup()

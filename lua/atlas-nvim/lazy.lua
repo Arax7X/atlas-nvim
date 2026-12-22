@@ -1,17 +1,8 @@
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
-    "git",
-    "clone",
-    "--filter=blob:none",
-    "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable",
-    lazypath,
-  })
-end
-vim.opt.rtp:prepend(lazypath)
+local M = {}
 
-require("lazy").setup({
+M.repo = "https://github.com/folke/lazy.nvim.git"
+
+M.plugins = {
   {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
@@ -24,7 +15,46 @@ require("lazy").setup({
     "nvim-lualine/lualine.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
   },
-}, {
-  checker = { enabled = true },
-  ui = { border = "rounded" },
-})
+}
+
+local function warn(message)
+  vim.notify("atlas-nvim: " .. message .. " Starting without plugins.", vim.log.levels.WARN)
+end
+
+-- Installs lazy.nvim if needed and loads the plugins.
+-- Returns true when plugins were set up, false when Neovim starts without them.
+function M.setup()
+  if vim.env.ATLAS_NVIM_NO_PLUGINS == "1" then
+    return false
+  end
+
+  local uv = vim.uv or vim.loop
+  local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+
+  if not uv.fs_stat(lazypath) then
+    if vim.fn.executable("git") == 0 then
+      warn("git is not installed, so lazy.nvim could not be downloaded.")
+      return false
+    end
+    local output = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", M.repo, lazypath })
+    if vim.v.shell_error ~= 0 then
+      warn("could not download lazy.nvim:\n" .. output)
+      return false
+    end
+  end
+
+  vim.opt.rtp:prepend(lazypath)
+  local ok, lazy = pcall(require, "lazy")
+  if not ok then
+    warn("lazy.nvim is installed but failed to load.")
+    return false
+  end
+
+  lazy.setup(M.plugins, {
+    checker = { enabled = true, notify = false },
+    ui = { border = "rounded" },
+  })
+  return true
+end
+
+return M
