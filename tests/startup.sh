@@ -10,7 +10,23 @@ export XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" XDG_STATE_HOME="$
 mkdir -p "$XDG_CONFIG_HOME"
 ln -s "$ROOT" "$XDG_CONFIG_HOME/nvim"
 
-"$NVIM" --headless "+Lazy! install" +qa
+# Neovim prints startup errors but still exits with 0, so read what it printed.
+fail_on_errors() {
+  if grep -E "Error (detected|executing)|E[0-9]{3,4}:|stack traceback" "$1" >&2; then
+    cat "$1" >&2
+    exit 1
+  fi
+}
+
+if ! "$NVIM" --headless --clean "+exe 'cq' !has('nvim-0.11')" +qa 2>/dev/null; then
+  "$NVIM" --headless +qa >"$TMP/old.log" 2>&1
+  fail_on_errors "$TMP/old.log"
+  echo "startup ok: older Neovim starts without plugins"
+  exit 0
+fi
+
+"$NVIM" --headless "+Lazy! install" +qa >"$TMP/install.log" 2>&1
+fail_on_errors "$TMP/install.log"
 
 "$NVIM" --headless -c 'lua
   local errors = {}
@@ -29,4 +45,6 @@ ln -s "$ROOT" "$XDG_CONFIG_HOME/nvim"
     vim.cmd("cquit 1")
   end
   print("startup ok: plugins loaded and keymaps set")
-' +qa
+' +qa >"$TMP/start.log" 2>&1 || { cat "$TMP/start.log" >&2; exit 1; }
+fail_on_errors "$TMP/start.log"
+cat "$TMP/start.log"

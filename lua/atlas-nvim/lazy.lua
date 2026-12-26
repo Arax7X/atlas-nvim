@@ -6,6 +6,7 @@ M.plugins = {
   {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
+    enabled = vim.fn.has("nvim-0.12") == 1,
   },
   {
     "nvim-telescope/telescope.nvim",
@@ -25,6 +26,12 @@ end
 -- Returns true when plugins were set up, false when Neovim starts without them.
 function M.setup()
   if vim.env.ATLAS_NVIM_NO_PLUGINS == "1" then
+    return false
+  end
+
+  -- The current releases of these plugins no longer run on older versions.
+  if vim.fn.has("nvim-0.11") == 0 then
+    warn("the plugins need Neovim 0.11 or newer.")
     return false
   end
 

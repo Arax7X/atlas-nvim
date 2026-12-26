@@ -34,7 +34,8 @@ nvim
 - `<Space>fg` - live grep
 - `<Space>fb` - find buffers
 
-Neovim 0.10 or newer is recommended.
+Neovim 0.11 or newer is needed for the plugins, and 0.12 for Treesitter. On 0.10 the
+settings and keymaps work and it starts without plugins.
 
 ## Start without plugins
 
@@ -51,4 +52,4 @@ nvim --headless --clean -l tests/run.lua   # options, keymaps, startup fallbacks
 tests/startup.sh                           # full first start with the real plugins
 ```
 
-CI runs both on Neovim 0.10 and the latest stable release.
+CI runs both on Neovim 0.10, 0.11 and the latest stable release.
