@@ -1,54 +1,5 @@
 # Atlas Neovim
 
-Atlas Neovim is an original, compact Neovim configuration focused on predictable editing defaults and a small plugin set.
+A compact Neovim configuration with predictable editing defaults and a small set of plugins.
 
-## Included
-
-- Relative line numbers
-- Two-space indentation
-- Smart case-sensitive search
-- Persistent undo
-- Window navigation keymaps
-- Built-in file explorer shortcut
-- Lazy.nvim plugin bootstrap
-- Treesitter
-- Telescope
-- Lualine
-
-## Installation
-
-Back up an existing configuration, then link this repository:
-
-```bash
-mv ~/.config/nvim ~/.config/nvim.backup
-git clone https://github.com/Arax7X/atlas-nvim ~/.config/nvim
-nvim
-```
-
-## Keymaps
-
-- `<Space>w` - save
-- `<Space>q` - quit
-- `<Space>e` - explorer
-- `<Space>ff` - find files
-- `<Space>fg` - live grep
-- `<Space>fb` - find buffers
-
-Neovim 0.10 or newer is recommended.
-
-## Start without plugins
-
-If lazy.nvim can't be downloaded (no `git`, or no internet), Neovim still starts with the defaults and keymaps and shows a warning. To skip plugins on purpose, for example on a server:
-
-```bash
-ATLAS_NVIM_NO_PLUGINS=1 nvim
-```
-
-## Tests
-
-```bash
-nvim --headless --clean -l tests/run.lua   # options, keymaps, startup fallbacks
-tests/startup.sh                           # full first start with the real plugins
-```
-
-CI runs both on Neovim 0.10 and the latest stable release.
+**Why I built it:** To have an editor setup small enough to understand completely.
