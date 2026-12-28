@@ -78,6 +78,16 @@ test("leader save mapping writes the buffer", function()
   vim.cmd("bwipeout!")
 end)
 
+test("saving creates the missing folders", function()
+  require("atlas-nvim.autocmds").setup()
+  local path = vim.fn.tempname() .. "/a/b/note.txt"
+  vim.cmd.edit(path)
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "deep" })
+  vim.cmd("write")
+  eq(vim.fn.readfile(path)[1], "deep", "saved file content")
+  vim.cmd("bwipeout!")
+end)
+
 test("plugins can be switched off with ATLAS_NVIM_NO_PLUGINS", function()
   vim.env.ATLAS_NVIM_NO_PLUGINS = "1"
   eq(require("atlas-nvim.lazy").setup(), false, "setup result")
