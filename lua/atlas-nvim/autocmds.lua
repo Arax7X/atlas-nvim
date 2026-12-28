@@ -14,6 +14,21 @@ function M.setup()
       vim.fn.mkdir(vim.fn.fnamemodify(event.match, ":p:h"), "p")
     end,
   })
+
+  -- Open a file where you left it. Git's message files always start at the top.
+  vim.api.nvim_create_autocmd("BufReadPost", {
+    group = group,
+    callback = function(event)
+      local name = vim.fn.fnamemodify(event.match, ":t")
+      if name == "COMMIT_EDITMSG" or name == "MERGE_MSG" or name == "git-rebase-todo" then
+        return
+      end
+      local mark = vim.api.nvim_buf_get_mark(event.buf, '"')
+      if mark[1] > 0 and mark[1] <= vim.api.nvim_buf_line_count(event.buf) then
+        pcall(vim.api.nvim_win_set_cursor, 0, mark)
+      end
+    end,
+  })
 end
 
 return M

@@ -8,6 +8,7 @@ Atlas Neovim is an original, compact Neovim configuration focused on predictable
 - Two-space indentation
 - Smart case-sensitive search
 - Persistent undo
+- Files open at the line where you left them
 - Saving a file creates any missing folders
 - Window navigation keymaps
 - Built-in file explorer shortcut

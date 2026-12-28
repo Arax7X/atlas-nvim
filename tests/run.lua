@@ -88,6 +88,22 @@ test("saving creates the missing folders", function()
   vim.cmd("bwipeout!")
 end)
 
+test("a file opens where you left it, except Git messages", function()
+  require("atlas-nvim.autocmds").setup()
+  local dir = vim.fn.tempname()
+  vim.fn.mkdir(dir, "p")
+  for name, line in pairs({ ["notes.txt"] = 3, ["COMMIT_EDITMSG"] = 1 }) do
+    local path = dir .. "/" .. name
+    vim.fn.writefile({ "one", "two", "three", "four" }, path)
+    vim.cmd.edit(path)
+    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+    vim.cmd("bdelete!")
+    vim.cmd.edit(path)
+    eq(vim.api.nvim_win_get_cursor(0)[1], line, "cursor line in " .. name)
+    vim.cmd("bwipeout!")
+  end
+end)
+
 test("plugins can be switched off with ATLAS_NVIM_NO_PLUGINS", function()
   vim.env.ATLAS_NVIM_NO_PLUGINS = "1"
   eq(require("atlas-nvim.lazy").setup(), false, "setup result")
