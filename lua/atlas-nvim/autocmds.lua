@@ -20,7 +20,7 @@ function M.setup()
     group = group,
     callback = function(event)
       local name = vim.fn.fnamemodify(event.match, ":t")
-      if name == "COMMIT_EDITMSG" or name == "MERGE_MSG" or name == "git-rebase-todo" then
+      if name:match("_EDITMSG$") or name == "MERGE_MSG" or name == "git-rebase-todo" then
         return
       end
       local mark = vim.api.nvim_buf_get_mark(event.buf, '"')

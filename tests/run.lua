@@ -92,7 +92,7 @@ test("a file opens where you left it, except Git messages", function()
   require("atlas-nvim.autocmds").setup()
   local dir = vim.fn.tempname()
   vim.fn.mkdir(dir, "p")
-  for name, line in pairs({ ["notes.txt"] = 3, ["COMMIT_EDITMSG"] = 1 }) do
+  for name, line in pairs({ ["notes.txt"] = 3, ["COMMIT_EDITMSG"] = 1, ["TAG_EDITMSG"] = 1 }) do
     local path = dir .. "/" .. name
     vim.fn.writefile({ "one", "two", "three", "four" }, path)
     vim.cmd.edit(path)
