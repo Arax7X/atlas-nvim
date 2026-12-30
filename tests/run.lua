@@ -176,6 +176,28 @@ test("plugin list includes telescope, treesitter and lualine", function()
   assert(names["nvim-lualine/lualine.nvim"], "lualine missing")
 end)
 
+test("local.lua is run when it exists and cannot break startup", function()
+  local config = vim.fn.tempname()
+  vim.fn.mkdir(config, "p")
+  local old_stdpath, old_notify = vim.fn.stdpath, vim.notify
+  local warned
+  vim.fn.stdpath = function(what)
+    return what == "config" and config or old_stdpath(what)
+  end
+  vim.notify = function(msg)
+    warned = msg
+  end
+  vim.fn.writefile({ "vim.g.atlas_local = 42" }, config .. "/local.lua")
+  dofile(root .. "/after/plugin/zz-local.lua")
+  local ran = vim.g.atlas_local
+  vim.fn.writefile({ "error('oops')" }, config .. "/local.lua")
+  local ok = pcall(dofile, root .. "/after/plugin/zz-local.lua")
+  vim.fn.stdpath, vim.notify, vim.g.atlas_local = old_stdpath, old_notify, nil
+  eq(ran, 42, "value set by local.lua")
+  assert(ok, "an error in local.lua stopped startup")
+  assert(warned and warned:find("oops"), "no warning for the error")
+end)
+
 test("after/plugin files are safe when plugins are not installed", function()
   for _, file in ipairs(vim.fn.glob(root .. "/after/plugin/*.lua", false, true)) do
     local ok, err = pcall(dofile, file)

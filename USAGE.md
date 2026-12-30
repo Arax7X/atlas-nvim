@@ -46,6 +46,16 @@ terminal (OSC 52; most current terminals support it). Pasting with `p` gives wha
 Neovim. To paste from your own computer, use the terminal's paste keys. Needs Neovim 0.10 or newer
 and is left alone with X or Wayland forwarding, or inside tmux.
 
+## Settings for one computer
+
+Put them in `local.lua` next to `init.lua` (`~/.config/nvim/local.lua`). It runs after everything else,
+so it can change any option or keymap, and Git ignores it, so updating never conflicts with it.
+
+```lua
+vim.opt.shiftwidth = 4
+vim.opt.relativenumber = false
+```
+
 ## Highlighting
 
 Files are highlighted with Treesitter whenever a parser for the language is installed. Neovim
