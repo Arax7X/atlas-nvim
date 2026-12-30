@@ -39,6 +39,13 @@ nvim
 Neovim 0.11 or newer is needed for the plugins, and 0.12 for Treesitter. On 0.10 the
 settings and keymaps work and it starts without plugins.
 
+## Copying over SSH
+
+On a server, yanked text goes to the clipboard of the computer you are sitting at, through the
+terminal (OSC 52; most current terminals support it). Pasting with `p` gives what you last copied in
+Neovim. To paste from your own computer, use the terminal's paste keys. Needs Neovim 0.10 or newer
+and is left alone with X or Wayland forwarding, or inside tmux.
+
 ## Highlighting
 
 Files are highlighted with Treesitter whenever a parser for the language is installed. Neovim

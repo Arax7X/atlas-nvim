@@ -115,6 +115,28 @@ test("Treesitter highlighting starts when a parser is there", function()
   vim.cmd("bwipeout!")
 end)
 
+test("over SSH, copying goes through the terminal", function()
+  local saved = {}
+  for _, name in ipairs({ "SSH_TTY", "DISPLAY", "WAYLAND_DISPLAY", "TMUX" }) do
+    saved[name], vim.env[name] = vim.env[name], nil
+  end
+  vim.g.clipboard = nil
+  require("atlas-nvim.defaults").setup()
+  eq(vim.g.clipboard, nil, "clipboard provider on this computer")
+  vim.env.SSH_TTY = "/dev/pts/0"
+  require("atlas-nvim.defaults").setup()
+  assert(vim.g.clipboard and vim.g.clipboard.name:find("OSC 52"), "no terminal clipboard over SSH")
+  -- Earlier tests already made Neovim look for a clipboard, so have it look again.
+  vim.g.loaded_clipboard_provider = nil
+  vim.cmd("runtime autoload/provider/clipboard.vim")
+  vim.fn.setreg("+", { "copied line" }, "V")
+  eq(vim.fn.getreg("+"), "copied line\n", "pasting gives back the copy")
+  vim.g.clipboard = nil
+  for _, name in ipairs({ "SSH_TTY", "DISPLAY", "WAYLAND_DISPLAY", "TMUX" }) do
+    vim.env[name] = saved[name]
+  end
+end)
+
 test("plugins can be switched off with ATLAS_NVIM_NO_PLUGINS", function()
   vim.env.ATLAS_NVIM_NO_PLUGINS = "1"
   eq(require("atlas-nvim.lazy").setup(), false, "setup result")
