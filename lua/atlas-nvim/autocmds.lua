@@ -15,6 +15,24 @@ function M.setup()
     end,
   })
 
+  -- Installing a Treesitter parser does not colour anything by itself: highlighting
+  -- has to be started for each file. Very large files keep the lighter highlighting.
+  vim.api.nvim_create_autocmd("FileType", {
+    group = group,
+    callback = function(event)
+      local lang = vim.treesitter.language.get_lang(event.match) or event.match
+      local stat = (vim.uv or vim.loop).fs_stat(vim.api.nvim_buf_get_name(event.buf))
+      if stat and stat.size > 1024 * 1024 then
+        return
+      end
+      -- Without highlight rules, starting would leave the file with no colours at all.
+      local ok, query = pcall((vim.treesitter.query.get or vim.treesitter.query.get_query), lang, "highlights")
+      if ok and query then
+        pcall(vim.treesitter.start, event.buf, lang)
+      end
+    end,
+  })
+
   -- Open a file where you left it. Git's message files always start at the top.
   vim.api.nvim_create_autocmd("BufReadPost", {
     group = group,

@@ -39,6 +39,12 @@ nvim
 Neovim 0.11 or newer is needed for the plugins, and 0.12 for Treesitter. On 0.10 the
 settings and keymaps work and it starts without plugins.
 
+## Highlighting
+
+Files are highlighted with Treesitter whenever a parser for the language is installed. Neovim
+brings a few, such as C and Lua. Add others with `:TSInstall python` (Neovim 0.12, and the
+`tree-sitter` command line tool). Files over 1 MB are left to the simpler highlighting.
+
 ## Start without plugins
 
 If lazy.nvim can't be downloaded (no `git`, or no internet), Neovim still starts with the defaults and keymaps and shows a warning. To skip plugins on purpose, for example on a server:

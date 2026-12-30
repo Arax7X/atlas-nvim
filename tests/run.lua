@@ -104,6 +104,17 @@ test("a file opens where you left it, except Git messages", function()
   end
 end)
 
+test("Treesitter highlighting starts when a parser is there", function()
+  require("atlas-nvim.autocmds").setup()
+  -- Neovim ships the C parser; nothing starts it for C files on its own.
+  vim.cmd.enew()
+  local buf = vim.api.nvim_get_current_buf()
+  vim.bo[buf].filetype = "c"
+  assert(vim.treesitter.highlighter.active[buf], "C file is not highlighted by Treesitter")
+  vim.bo[buf].filetype = "no-such-language"
+  vim.cmd("bwipeout!")
+end)
+
 test("plugins can be switched off with ATLAS_NVIM_NO_PLUGINS", function()
   vim.env.ATLAS_NVIM_NO_PLUGINS = "1"
   eq(require("atlas-nvim.lazy").setup(), false, "setup result")
