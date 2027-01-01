@@ -25,8 +25,11 @@ if ! "$NVIM" --headless --clean "+exe 'cq' !has('nvim-0.11')" +qa 2>/dev/null; t
   exit 0
 fi
 
+cp "$ROOT/lazy-lock.json" "$TMP/lock.json"
 "$NVIM" --headless "+Lazy! install" +qa >"$TMP/install.log" 2>&1
 fail_on_errors "$TMP/install.log"
+# A first start that rewrites the lockfile leaves the checkout changed.
+diff "$TMP/lock.json" "$ROOT/lazy-lock.json"
 
 "$NVIM" --headless -c 'lua
   local errors = {}

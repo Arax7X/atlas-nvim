@@ -166,6 +166,41 @@ test("startup continues without plugins when the download fails", function()
   eq(warned.level, vim.log.levels.WARN, "warning level")
 end)
 
+test("a first install gets the lazy.nvim commit named in lazy-lock.json", function()
+  local lazy = require("atlas-nvim.lazy")
+  local origin, data, config = vim.fn.tempname(), vim.fn.tempname(), vim.fn.tempname()
+  local function git(...)
+    local out = vim.fn.system({ "git", "-C", origin, "-c", "user.name=t", "-c", "user.email=t@example.com", ... })
+    assert(vim.v.shell_error == 0, out)
+    return vim.trim(out)
+  end
+  vim.fn.mkdir(origin, "p")
+  vim.fn.mkdir(config, "p")
+  git("init", "--quiet")
+  git("commit", "--quiet", "--allow-empty", "-m", "locked")
+  local locked = git("rev-parse", "HEAD")
+  git("commit", "--quiet", "--allow-empty", "-m", "newer")
+  git("branch", "stable")
+  vim.fn.writefile({ vim.json.encode({ ["lazy.nvim"] = { commit = locked } }) }, config .. "/lazy-lock.json")
+
+  local old_stdpath, old_repo, old_notify, old_rtp = vim.fn.stdpath, lazy.repo, vim.notify, vim.o.runtimepath
+  local old_has = vim.fn.has
+  -- Also covers the download on versions that start without plugins.
+  vim.fn.has = function(feature)
+    return feature == "nvim-0.11" and 1 or old_has(feature)
+  end
+  vim.fn.stdpath = function(what)
+    return what == "data" and data or what == "config" and config or old_stdpath(what)
+  end
+  lazy.repo, vim.notify = "file://" .. origin, function() end
+  local ok, err = pcall(lazy.setup)
+  vim.fn.stdpath, lazy.repo, vim.notify, vim.o.runtimepath = old_stdpath, old_repo, old_notify, old_rtp
+  vim.fn.has = old_has
+  assert(ok, tostring(err))
+  local head = vim.trim(vim.fn.system({ "git", "-C", data .. "/lazy/lazy.nvim", "rev-parse", "HEAD" }))
+  eq(head, locked, "checked out commit")
+end)
+
 test("plugin list includes telescope, treesitter and lualine", function()
   local names = {}
   for _, spec in ipairs(require("atlas-nvim.lazy").plugins) do

@@ -22,6 +22,18 @@ local function warn(message)
   vim.notify("atlas-nvim: " .. message .. " Starting without plugins.", vim.log.levels.WARN)
 end
 
+-- The other plugins are installed at the versions in lazy-lock.json. lazy.nvim has to be
+-- put there by hand, or the first start rewrites that file and later updates conflict with it.
+local function use_locked_version(lazypath)
+  local ok, commit = pcall(function()
+    local lines = vim.fn.readfile(vim.fn.stdpath("config") .. "/lazy-lock.json")
+    return vim.json.decode(table.concat(lines, "\n"))["lazy.nvim"].commit
+  end)
+  if ok and commit then
+    vim.fn.system({ "git", "-C", lazypath, "checkout", "--quiet", commit })
+  end
+end
+
 -- Installs lazy.nvim if needed and loads the plugins.
 -- Returns true when plugins were set up, false when Neovim starts without them.
 function M.setup()
@@ -48,6 +60,7 @@ function M.setup()
       warn("could not download lazy.nvim:\n" .. output)
       return false
     end
+    use_locked_version(lazypath)
   end
 
   vim.opt.rtp:prepend(lazypath)
