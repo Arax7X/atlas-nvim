@@ -10,6 +10,9 @@ function M.setup()
   map("n", "<C-j>", "<C-w>j", { desc = "Move to lower window" })
   map("n", "<C-k>", "<C-w>k", { desc = "Move to upper window" })
   map("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
+  -- The explorer takes <C-l> for its own refresh, which leaves no way out of it to the
+  -- right. It leaves the key alone when refreshing is already mapped somewhere.
+  map("n", "<leader>r", "<Plug>NetrwRefresh", { remap = true, desc = "Refresh the explorer" })
 end
 
 return M

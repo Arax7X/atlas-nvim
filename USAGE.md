@@ -32,6 +32,7 @@ nvim
 - `<Space>w` - save
 - `<Space>q` - quit
 - `<Space>e` - explorer
+- `<Space>r` - refresh the explorer (`<C-l>` moves to the window on the right there too)
 - `<Space>ff` - find files
 - `<Space>fg` - live grep
 - `<Space>fb` - find buffers

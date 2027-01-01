@@ -201,6 +201,20 @@ test("a first install gets the lazy.nvim commit named in lazy-lock.json", functi
   eq(head, locked, "checked out commit")
 end)
 
+test("Ctrl+L leaves the file explorer for the window on its right", function()
+  require("atlas-nvim.keymaps").setup()
+  -- The explorer is an optional package from Neovim 0.12 and a plain plugin before that.
+  pcall(vim.cmd, "packadd netrw")
+  vim.cmd("runtime! plugin/netrwPlugin.vim")
+  vim.cmd("silent Lexplore " .. vim.fn.fnameescape(root))
+  eq(vim.bo.filetype, "netrw", "explorer is open")
+  local explorer = vim.api.nvim_get_current_win()
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-l>", true, false, true), "xt", false)
+  local now = vim.api.nvim_get_current_win()
+  vim.api.nvim_win_close(explorer, true)
+  assert(now ~= explorer, "<C-l> stayed in the explorer")
+end)
+
 test("plugin list includes telescope, treesitter and lualine", function()
   local names = {}
   for _, spec in ipairs(require("atlas-nvim.lazy").plugins) do
